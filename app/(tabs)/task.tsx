@@ -1,4 +1,4 @@
-import { StyleSheet, FlatList, Text, TextInput, View} from 'react-native';
+import { StyleSheet, FlatList, Text, TextInput, View } from 'react-native';
 import React, { useEffect, useState } from 'react';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { IconSymbol } from '@/components/ui/IconSymbol';
@@ -6,16 +6,16 @@ import { IconSymbol } from '@/components/ui/IconSymbol';
 export default function TabTwoScreen() {
   const [users, setUsers] = useState([]);
   const [filteredUsers, setFilteredUsers] = useState([]);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState('');
 
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
+    fetch('https://jsonplaceholder.typicode.com/users')
       .then((res) => res.json())
       .then((data) => setUsers(data));
   });
 
   useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
+    fetch('https://jsonplaceholder.typicode.com/users')
       .then((res) => res.json())
       .then((data) => {
         const filtered = data.filter((user) =>
@@ -23,7 +23,7 @@ export default function TabTwoScreen() {
         );
         setFilteredUsers(filtered);
       });
-  }, [query]); 
+  }, [query]);
 
   return (
     <ParallaxScrollView
@@ -35,20 +35,21 @@ export default function TabTwoScreen() {
           name="brain.head.profile.fill"
           style={styles.headerImage}
         />
-      }>
-       <View style={styles.container}>
+      }
+    >
+      <View style={styles.container}>
         <TextInput
           style={styles.input}
           value={query}
           onChangeText={setQuery}
           placeholder="Search users..."
         />
-        </View>
-        <FlatList
-          data={filteredUsers}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={({ item }) => <Text style={styles.user}>{item.name}</Text>}
-        />
+      </View>
+      <FlatList
+        data={filteredUsers}
+        keyExtractor={(item, index) => index.toString()}
+        renderItem={({ item }) => <Text style={styles.user}>{item.name}</Text>}
+      />
     </ParallaxScrollView>
   );
 }
