@@ -1,29 +1,14 @@
 import { StyleSheet, FlatList, Text, TextInput, View } from 'react-native';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import ParallaxScrollView from '@/components/ParallaxScrollView';
 import { IconSymbol } from '@/components/ui/IconSymbol';
+import { useUsers } from '@/hooks/useUsers';
+import { useFilteredUsers } from '@/hooks/useFilteredUsers';
 
 export default function TabTwoScreen() {
-  const [users, setUsers] = useState([]);
-  const [filteredUsers, setFilteredUsers] = useState([]);
+  const { users } = useUsers();
   const [query, setQuery] = useState('');
-
-  useEffect(() => {
-    fetch('https://jsonplaceholder.typicode.com/users')
-      .then((res) => res.json())
-      .then((data) => setUsers(data));
-  });
-
-  useEffect(() => {
-    fetch('https://jsonplaceholder.typicode.com/users')
-      .then((res) => res.json())
-      .then((data) => {
-        const filtered = data.filter((user) =>
-          user.name.toLowerCase().includes(query.toLowerCase())
-        );
-        setFilteredUsers(filtered);
-      });
-  }, [query]);
+  const filteredUsers = useFilteredUsers(users, query);
 
   return (
     <ParallaxScrollView
