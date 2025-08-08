@@ -9,6 +9,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 import { ParallaxHeader } from '@/components/ui/ParallaxHeader';
+import SearchInput from '@/components/ui/SearchInput';
 
 const AnimatedFlatList = Animated.FlatList<User>;
 
@@ -44,12 +45,7 @@ export default function UsersScreen() {
         ListHeaderComponent={
           <>
             <ParallaxHeader scrollOffset={scrollY} />
-            <TextInput
-              style={styles.input}
-              value={query}
-              onChangeText={setQuery}
-              placeholder="Search users..."
-            />
+            <SearchInput value={query} onChangeText={setQuery} />
           </>
         }
         onScroll={scrollHandler}
@@ -95,15 +91,6 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.1,
     shadowRadius: 4,
     marginTop: -8,
-  },
-  input: {
-    height: 50,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    fontSize: 16,
-    backgroundColor: '#fafafa',
   },
   userItem: {
     backgroundColor: '#fff',
