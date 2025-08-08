@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import React, { useCallback, useState } from 'react';
 import { useUsers } from '@/hooks/useUsers';
 import { useFilteredUsers } from '@/hooks/useFilteredUsers';
@@ -10,6 +10,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { ParallaxHeader } from '@/components/ui/ParallaxHeader';
 import SearchInput from '@/components/ui/SearchInput';
+import UserListItem from '@/components/ui/UserListItem';
+import LoadingState from '@/components/ui/LoadingState';
+import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
 
 const AnimatedFlatList = Animated.FlatList<User>;
 
@@ -28,67 +32,62 @@ export default function UsersScreen() {
   });
 
   const renderUser = useCallback(
-    ({ item }: { item: User }) => (
-      <View style={styles.userItem}>
-        <Text style={styles.userName}>{item.name}</Text>
-        <Text style={styles.userEmail}>{item.email}</Text>
-      </View>
-    ),
+    ({ item }: { item: User }) => <UserListItem user={item} />,
     []
   );
 
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <LoadingState />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <ErrorState message={error.message} />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
-      {loading ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#808080" />
-        </View>
-      ) : error ? (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>
-            {error.message || 'Something went wrong. Please try again later.'}
-          </Text>
-        </View>
-      ) : (
-        <AnimatedFlatList
-          data={filteredUsers}
-          keyExtractor={keyExtractor}
-          renderItem={renderUser}
-          ListHeaderComponent={
-            <View>
-              <View style={styles.headerWrapper}>
-                <ParallaxHeader scrollOffset={scrollY} />
-              </View>
-              <View style={styles.searchContainer}>
-                <SearchInput
-                  value={query}
-                  onChangeText={setQuery}
-                  returnKeyType="search"
-                />
-              </View>
+      <AnimatedFlatList
+        data={filteredUsers}
+        keyExtractor={keyExtractor}
+        renderItem={renderUser}
+        ListHeaderComponent={
+          <View>
+            <View style={styles.headerWrapper}>
+              <ParallaxHeader scrollOffset={scrollY} />
             </View>
-          }
-          ListEmptyComponent={
-            <View style={styles.centerContainer}>
-              <Text style={styles.emptyText}>No users found</Text>
+            <View style={styles.searchContainer}>
+              <SearchInput
+                value={query}
+                onChangeText={setQuery}
+                returnKeyType="search"
+              />
             </View>
-          }
-          onScroll={scrollHandler}
-          scrollEventThrottle={16}
-          contentContainerStyle={{
-            paddingBottom: bottom + 24,
-            paddingTop: 0,
-            paddingHorizontal: 16,
-          }}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={true}
-          removeClippedSubviews={true}
-          maxToRenderPerBatch={10}
-          windowSize={10}
-          initialNumToRender={10}
-          updateCellsBatchingPeriod={50}
-        />
-      )}
+          </View>
+        }
+        ListEmptyComponent={<EmptyState message="No users found" />}
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
+        contentContainerStyle={{
+          paddingBottom: bottom + 24,
+          paddingTop: 0,
+          paddingHorizontal: 16,
+        }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={10}
+        windowSize={10}
+        initialNumToRender={10}
+        updateCellsBatchingPeriod={50}
+      />
     </View>
   );
 }
@@ -104,52 +103,5 @@ const styles = StyleSheet.create({
   },
   headerWrapper: {
     marginHorizontal: -16,
-  },
-  userItem: {
-    backgroundColor: '#fff',
-    padding: 16,
-    marginVertical: 6,
-    borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.08,
-    shadowRadius: 3,
-  },
-  userName: {
-    fontSize: 17,
-    fontWeight: '600',
-    color: '#222',
-    marginBottom: 2,
-  },
-  userEmail: {
-    fontSize: 14,
-    color: '#666',
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-    minHeight: 200,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  errorText: {
-    fontSize: 16,
-    color: '#d32f2f',
-    textAlign: 'center',
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#666',
-    textAlign: 'center',
-  },
-  loader: {
-    marginTop: 10,
   },
 });
