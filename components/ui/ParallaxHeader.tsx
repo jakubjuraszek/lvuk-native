@@ -41,6 +41,8 @@ const styles = StyleSheet.create({
   container: {
     height: HEADER_HEIGHT,
     overflow: 'hidden',
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
   },
   image: {
     color: '#808080',

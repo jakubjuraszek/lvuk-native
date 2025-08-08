@@ -1,4 +1,4 @@
-import { StyleSheet, FlatList, Text, TextInput, View } from 'react-native';
+import { StyleSheet, Text, View, ActivityIndicator } from 'react-native';
 import React, { useCallback, useState } from 'react';
 import { useUsers } from '@/hooks/useUsers';
 import { useFilteredUsers } from '@/hooks/useFilteredUsers';
@@ -14,7 +14,7 @@ import SearchInput from '@/components/ui/SearchInput';
 const AnimatedFlatList = Animated.FlatList<User>;
 
 export default function UsersScreen() {
-  const { users } = useUsers();
+  const { users, loading, error } = useUsers();
   const [query, setQuery] = useState('');
   const filteredUsers = useFilteredUsers(users, query);
   const keyExtractor = useCallback((item: User) => item.id.toString(), []);
@@ -29,8 +29,9 @@ export default function UsersScreen() {
 
   const renderUser = useCallback(
     ({ item }: { item: User }) => (
-      <View>
-        <Text>{item.name}</Text>
+      <View style={styles.userItem}>
+        <Text style={styles.userName}>{item.name}</Text>
+        <Text style={styles.userEmail}>{item.email}</Text>
       </View>
     ),
     []
@@ -38,26 +39,56 @@ export default function UsersScreen() {
 
   return (
     <View style={styles.container}>
-      <AnimatedFlatList
-        data={filteredUsers}
-        keyExtractor={keyExtractor}
-        renderItem={renderUser}
-        ListHeaderComponent={
-          <>
-            <ParallaxHeader scrollOffset={scrollY} />
-            <SearchInput value={query} onChangeText={setQuery} />
-          </>
-        }
-        onScroll={scrollHandler}
-        scrollEventThrottle={16}
-        contentContainerStyle={{ paddingBottom: bottom }}
-        showsVerticalScrollIndicator={true}
-        removeClippedSubviews={true}
-        maxToRenderPerBatch={10}
-        windowSize={10}
-        initialNumToRender={10}
-        updateCellsBatchingPeriod={50}
-      />
+      {loading ? (
+        <View style={styles.centerContainer}>
+          <ActivityIndicator size="large" color="#808080" />
+        </View>
+      ) : error ? (
+        <View style={styles.errorContainer}>
+          <Text style={styles.errorText}>
+            {error.message || 'Something went wrong. Please try again later.'}
+          </Text>
+        </View>
+      ) : (
+        <AnimatedFlatList
+          data={filteredUsers}
+          keyExtractor={keyExtractor}
+          renderItem={renderUser}
+          ListHeaderComponent={
+            <View>
+              <View style={styles.headerWrapper}>
+                <ParallaxHeader scrollOffset={scrollY} />
+              </View>
+              <View style={styles.searchContainer}>
+                <SearchInput
+                  value={query}
+                  onChangeText={setQuery}
+                  returnKeyType="search"
+                />
+              </View>
+            </View>
+          }
+          ListEmptyComponent={
+            <View style={styles.centerContainer}>
+              <Text style={styles.emptyText}>No users found</Text>
+            </View>
+          }
+          onScroll={scrollHandler}
+          scrollEventThrottle={16}
+          contentContainerStyle={{
+            paddingBottom: bottom + 24,
+            paddingTop: 0,
+            paddingHorizontal: 16,
+          }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={true}
+          removeClippedSubviews={true}
+          maxToRenderPerBatch={10}
+          windowSize={10}
+          initialNumToRender={10}
+          updateCellsBatchingPeriod={50}
+        />
+      )}
     </View>
   );
 }
@@ -67,48 +98,29 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#f5f5f5',
   },
-  parallaxHeader: {
-    height: 170,
-    overflow: 'hidden',
-  },
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
-  listContent: {
-    flexGrow: 1,
-  },
   searchContainer: {
-    padding: 16,
-    backgroundColor: '#fff',
-    marginHorizontal: 16,
-    borderRadius: 12,
-    elevation: 2,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    marginTop: -8,
+    marginTop: -16,
+    marginBottom: 8,
+  },
+  headerWrapper: {
+    marginHorizontal: -16,
   },
   userItem: {
     backgroundColor: '#fff',
     padding: 16,
-    marginHorizontal: 16,
-    marginVertical: 4,
-    borderRadius: 8,
-    elevation: 1,
+    marginVertical: 6,
+    borderRadius: 12,
+    elevation: 2,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.1,
-    shadowRadius: 2,
+    shadowOpacity: 0.08,
+    shadowRadius: 3,
   },
   userName: {
-    fontSize: 18,
+    fontSize: 17,
     fontWeight: '600',
-    color: '#333',
-    marginBottom: 4,
+    color: '#222',
+    marginBottom: 2,
   },
   userEmail: {
     fontSize: 14,

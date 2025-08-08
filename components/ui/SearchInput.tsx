@@ -13,6 +13,8 @@ const SearchInput = ({ value, onChangeText, ...rest }: SearchInputProps) => {
       value={value}
       onChangeText={onChangeText}
       placeholder="Search users..."
+      autoCorrect={false}
+      autoCapitalize="none"
       {...rest}
     />
   );
@@ -20,10 +22,10 @@ const SearchInput = ({ value, onChangeText, ...rest }: SearchInputProps) => {
 
 const styles = StyleSheet.create({
   input: {
-    height: 50,
+    height: 48,
     borderWidth: 1,
     borderColor: '#ddd',
-    borderRadius: 8,
+    borderRadius: 12,
     paddingHorizontal: 16,
     fontSize: 16,
     backgroundColor: '#fafafa',
