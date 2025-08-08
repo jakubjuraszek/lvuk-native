@@ -12,7 +12,7 @@ import { ParallaxHeader } from '@/components/ui/ParallaxHeader';
 
 const AnimatedFlatList = Animated.FlatList<User>;
 
-export default function TabTwoScreen() {
+export default function UsersScreen() {
   const { users } = useUsers();
   const [query, setQuery] = useState('');
   const filteredUsers = useFilteredUsers(users, query);
