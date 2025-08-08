@@ -1,67 +1,107 @@
-import { StyleSheet, FlatList, Text, TextInput, View} from 'react-native';
-import React, { useEffect, useState } from 'react';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
-import { IconSymbol } from '@/components/ui/IconSymbol';
+import { StyleSheet, View } from 'react-native';
+import React, { useCallback, useState } from 'react';
+import { useUsers } from '@/hooks/useUsers';
+import { useFilteredUsers } from '@/hooks/useFilteredUsers';
+import { User } from '@/types/user';
+import { useBottomTabOverflow } from '@/components/ui/TabBarBackground';
+import Animated, {
+  useAnimatedScrollHandler,
+  useSharedValue,
+} from 'react-native-reanimated';
+import { ParallaxHeader } from '@/components/ui/ParallaxHeader';
+import SearchInput from '@/components/ui/SearchInput';
+import UserListItem from '@/components/ui/UserListItem';
+import LoadingState from '@/components/ui/LoadingState';
+import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
 
-export default function TabTwoScreen() {
-  const [users, setUsers] = useState([]);
-  const [filteredUsers, setFilteredUsers] = useState([]);
-  const [query, setQuery] = useState("");
+const AnimatedFlatList = Animated.FlatList<User>;
 
-  useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
-      .then((res) => res.json())
-      .then((data) => setUsers(data));
+export default function UsersScreen() {
+  const { users, loading, error } = useUsers();
+  const [query, setQuery] = useState('');
+  const filteredUsers = useFilteredUsers(users, query);
+  const keyExtractor = useCallback((item: User) => item.id.toString(), []);
+  const bottom = useBottomTabOverflow();
+  const scrollY = useSharedValue(0);
+
+  const scrollHandler = useAnimatedScrollHandler({
+    onScroll: (event) => {
+      scrollY.value = event.contentOffset.y;
+    },
   });
 
-  useEffect(() => {
-    fetch("https://jsonplaceholder.typicode.com/users")
-      .then((res) => res.json())
-      .then((data) => {
-        const filtered = data.filter((user) =>
-          user.name.toLowerCase().includes(query.toLowerCase())
-        );
-        setFilteredUsers(filtered);
-      });
-  }, [query]); 
+  const renderUser = useCallback(
+    ({ item }: { item: User }) => <UserListItem user={item} />,
+    []
+  );
+
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <LoadingState />
+      </View>
+    );
+  }
+
+  if (error) {
+    return (
+      <View style={styles.container}>
+        <ErrorState message={error.message} />
+      </View>
+    );
+  }
 
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#D0D0D0', dark: '#353636' }}
-      headerImage={
-        <IconSymbol
-          size={310}
-          color="#808080"
-          name="brain.head.profile.fill"
-          style={styles.headerImage}
-        />
-      }>
-       <View style={styles.container}>
-        <TextInput
-          style={styles.input}
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search users..."
-        />
-        </View>
-        <FlatList
-          data={filteredUsers}
-          keyExtractor={(item, index) => index.toString()}
-          renderItem={({ item }) => <Text style={styles.user}>{item.name}</Text>}
-        />
-    </ParallaxScrollView>
+    <View style={styles.container}>
+      <AnimatedFlatList
+        data={filteredUsers}
+        keyExtractor={keyExtractor}
+        renderItem={renderUser}
+        ListHeaderComponent={
+          <View>
+            <View style={styles.headerWrapper}>
+              <ParallaxHeader scrollOffset={scrollY} />
+            </View>
+            <View style={styles.searchContainer}>
+              <SearchInput
+                value={query}
+                onChangeText={setQuery}
+                returnKeyType="search"
+              />
+            </View>
+          </View>
+        }
+        ListEmptyComponent={<EmptyState message="No users found" />}
+        onScroll={scrollHandler}
+        scrollEventThrottle={16}
+        contentContainerStyle={{
+          paddingBottom: bottom + 24,
+          paddingTop: 0,
+          paddingHorizontal: 16,
+        }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={true}
+        removeClippedSubviews={true}
+        maxToRenderPerBatch={10}
+        windowSize={10}
+        initialNumToRender={10}
+        updateCellsBatchingPeriod={50}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  headerImage: {
-    color: '#808080',
-    bottom: -90,
-    left: -35,
-    position: 'absolute',
-  },
   container: {
-    flexDirection: 'row',
-    gap: 8,
+    flex: 1,
+    backgroundColor: '#f5f5f5',
+  },
+  searchContainer: {
+    marginTop: -16,
+    marginBottom: 8,
+  },
+  headerWrapper: {
+    marginHorizontal: -16,
   },
 });
